@@ -1,5 +1,6 @@
 const express = require("express");
 const { MongoClient } = require("mongodb");
+const cors = require("cors");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,6 +9,22 @@ const uri = process.env.MONGODB_URI;
 const dbName = process.env.DB_NAME || "afterschool";
 
 let db;
+
+app.use((req, res, next) => {
+  const timestamp = new Date().toISOString();
+
+  console.log(`[${timestamp}] ${req.method} ${req.path}`);
+
+  next();
+});
+
+app.use(
+  cors({
+    origin: ["http://127.0.0.1:5500", "http://localhost:5500"],
+  }),
+);
+
+app.use(express.json());
 
 app.get("/", (req, res) => {
   res.json({
