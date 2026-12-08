@@ -41,6 +41,20 @@ app.get("/", (req, res) => {
   });
 });
 
+app.get("/lessons", async (req, res) => {
+  try {
+    const lessons = await db.collection("lesson").find({}).toArray();
+
+    res.status(200).json(lessons);
+  } catch (error) {
+    console.error("Failed to retrieve lessons:", error.name);
+
+    res.status(500).json({
+      error: "Failed to retrieve lessons",
+    });
+  }
+});
+
 async function startServer() {
   if (!uri) {
     throw new Error("MONGODB_URI is missing");
