@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const { MongoClient } = require("mongodb");
 const cors = require("cors");
@@ -25,6 +26,14 @@ app.use(
 );
 
 app.use(express.json());
+
+app.use("/images", express.static(path.join(__dirname, "images")));
+
+app.use("/images", (req, res) => {
+  res.status(404).json({
+    error: "Lesson image not found",
+  });
+});
 
 app.get("/", (req, res) => {
   res.json({
