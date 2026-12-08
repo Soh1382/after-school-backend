@@ -1,6 +1,6 @@
 const path = require("path");
 const express = require("express");
-const { MongoClient } = require("mongodb");
+const { MongoClient, ObjectId } = require("mongodb");
 const cors = require("cors");
 
 const app = express();
@@ -99,6 +99,82 @@ app.post("/orders", async (req, res) => {
 
     res.status(500).json({
       error: "Failed to create order",
+    });
+  }
+});
+
+function isValidLessonUpdate(updates) {
+  if (!updates || typeof updates !== "object" || Array.isArray(updates)) {
+    return false;
+  }
+
+  const keys = Object.keys(updates);
+
+  const allowedFields = [
+    "topic",
+    "location",
+    "price",
+    "space",
+    "icon",
+    "image",
+  ];
+
+  return (
+    keys.length > 0 &&
+    keys.every((key) => {
+      if (!allowedFields.includes(key)) {
+        return false;
+      }
+
+      if (key === "space") {
+        return Number.isInteger(updates[key]) && updates[key] >= 0;
+      }
+
+      if (key === "price") {
+        return Number.isFinite(updates[key]) && updates[key] >= 0;
+      }
+
+      return typeof updates[key] === "string" && updates[key].trim().length > 0;
+    })
+  );
+}
+
+app.put("/lessons/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const updates = req.body;
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({
+        error: "Invalid lesson ID",
+      });
+    }
+
+    if (!isValidLessonUpdate(updates)) {
+      return res.status(400).json({
+        error: "Invalid lesson update",
+      });
+    }
+
+    const result = await db
+      .collection("lesson")
+      .updateOne({ _id: new ObjectId(id) }, { $set: updates });
+
+    if (result.matchedCount === 0) {
+      return res.status(404).json({
+        error: "Lesson not found",
+      });
+    }
+
+    res.status(200).json({
+      message: "Lesson updated successfully",
+      modifiedCount: result.modifiedCount,
+    });
+  } catch (error) {
+    console.error("Failed to update lesson:", error.name);
+
+    res.status(500).json({
+      error: "Failed to update lesson",
     });
   }
 });
