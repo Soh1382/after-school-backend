@@ -55,6 +55,54 @@ app.get("/lessons", async (req, res) => {
   }
 });
 
+function isValidOrder(order) {
+  return (
+    typeof order.name === "string" &&
+    /^[A-Za-z]+$/.test(order.name) &&
+    typeof order.phone === "string" &&
+    /^[0-9]+$/.test(order.phone) &&
+    Array.isArray(order.lessonIDs) &&
+    order.lessonIDs.length > 0 &&
+    order.lessonIDs.every(
+      (id) => typeof id === "string" && /^[a-f0-9]{24}$/.test(id),
+    ) &&
+    Number.isInteger(order.spaces) &&
+    order.spaces === order.lessonIDs.length
+  );
+}
+
+app.post("/orders", async (req, res) => {
+  try {
+    const order = req.body;
+
+    if (!order || !isValidOrder(order)) {
+      return res.status(400).json({
+        error: "Invalid order information",
+      });
+    }
+
+    const newOrder = {
+      name: order.name,
+      phone: order.phone,
+      lessonIDs: order.lessonIDs,
+      spaces: order.spaces,
+    };
+
+    const result = await db.collection("order").insertOne(newOrder);
+
+    res.status(201).json({
+      message: "Order created successfully",
+      orderId: result.insertedId,
+    });
+  } catch (error) {
+    console.error("Failed to create order:", error.name);
+
+    res.status(500).json({
+      error: "Failed to create order",
+    });
+  }
+});
+
 async function startServer() {
   if (!uri) {
     throw new Error("MONGODB_URI is missing");
