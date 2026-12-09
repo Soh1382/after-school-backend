@@ -244,6 +244,61 @@ app.put("/lessons/:id", async (req, res) => {
   }
 });
 
+function calculateEnrolment(orders, lessonid) {
+  let enrolment = 0;
+
+  for (const order of orders) {
+    for (const id of order.lessonIDs) {
+      if (id === lessonid) {
+        enrolment++;
+      }
+    }
+  }
+
+  return enrolment;
+}
+
+app.get("/enrolment/:lessonid", async (req, res) => {
+  try {
+    const lessonid = req.params.lessonid.toLowerCase();
+
+    if (!ObjectId.isValid(lessonid)) {
+      return res.status(400).json({
+        error: "Invalid lesson ID",
+      });
+    }
+
+    const lesson = await db
+      .collection("lesson")
+      .findOne({ _id: new ObjectId(lessonid) });
+
+    if (!lesson) {
+      return res.status(404).json({
+        error: "Lesson not found",
+      });
+    }
+
+    const orders = await db
+      .collection("order")
+      .find({ lessonIDs: lessonid })
+      .toArray();
+
+    const enrolment = calculateEnrolment(orders, lessonid);
+
+    res.status(200).json({
+      lessonid: lessonid,
+      topic: lesson.topic,
+      enrolment: enrolment,
+    });
+  } catch (error) {
+    console.error("Enrolment calculation failed:", error.name);
+
+    res.status(500).json({
+      error: "Failed to calculate enrolment",
+    });
+  }
+});
+
 async function startServer() {
   if (!uri) {
     throw new Error("MONGODB_URI is missing");
