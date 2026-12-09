@@ -88,6 +88,20 @@ app.get("/lessons/search", async (req, res) => {
   }
 });
 
+app.get("/teachers", async (req, res) => {
+  try {
+    const teachers = await db.collection("teacher").find({}).toArray();
+
+    res.status(200).json(teachers);
+  } catch (error) {
+    console.error("Failed to retrieve teachers:", error.name);
+
+    res.status(500).json({
+      error: "Failed to retrieve teachers",
+    });
+  }
+});
+
 function isValidOrder(order) {
   return (
     typeof order.name === "string" &&
