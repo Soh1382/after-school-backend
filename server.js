@@ -24,7 +24,7 @@ app.use(
     origin: [
       "http://127.0.0.1:5500",
       "http://localhost:5500",
-      "https://Soh1382.github.io",
+      "https://soh1382.github.io",
     ],
   }),
 );
