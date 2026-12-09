@@ -81,6 +81,24 @@ app.post("/orders", async (req, res) => {
       });
     }
 
+    const quantities = new Map();
+
+    for (const id of order.lessonIDs) {
+      quantities.set(id, (quantities.get(id) || 0) + 1);
+    }
+
+    for (const [id, quantity] of quantities) {
+      const lesson = await db
+        .collection("lesson")
+        .findOne({ _id: new ObjectId(id) });
+
+      if (!lesson || lesson.space < quantity) {
+        return res.status(409).json({
+          error: "Insufficient lesson availability",
+        });
+      }
+    }
+
     const newOrder = {
       name: order.name,
       phone: order.phone,
