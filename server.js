@@ -21,7 +21,11 @@ app.use((req, res, next) => {
 
 app.use(
   cors({
-    origin: ["http://127.0.0.1:5500", "http://localhost:5500"],
+    origin: [
+      "http://127.0.0.1:5500",
+      "http://localhost:5500",
+      "https://Soh1382.github.io",
+    ],
   }),
 );
 
@@ -216,7 +220,7 @@ async function startServer() {
 
   console.log(`Lessons in database: ${count}`);
 
-  app.listen(PORT, () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
   });
 }
