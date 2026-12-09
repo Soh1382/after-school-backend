@@ -59,6 +59,35 @@ app.get("/lessons", async (req, res) => {
   }
 });
 
+function matchesSearch(lesson, query) {
+  const fields = [lesson.topic, lesson.location, lesson.price, lesson.space];
+
+  return fields.some((value) => String(value).toLowerCase().includes(query));
+}
+
+app.get("/lessons/search", async (req, res) => {
+  try {
+    const rawQuery = req.query.q ?? "";
+
+    if (typeof rawQuery !== "string") {
+      return res.status(400).json({
+        error: "Invalid search query",
+      });
+    }
+
+    const query = rawQuery.trim().toLowerCase();
+
+    const lessons = await db.collection("lesson").find({}).toArray();
+
+    const results = lessons.filter((lesson) => matchesSearch(lesson, query));
+
+    res.json(results);
+  } catch (error) {
+    console.error("Search failed:", error.name);
+    res.status(500).json({ error: "Search failed" });
+  }
+});
+
 function isValidOrder(order) {
   return (
     typeof order.name === "string" &&
